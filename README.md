@@ -5,7 +5,7 @@
 对应上游 issue：
 
 - #2499 —— 鸿蒙本机引擎下所有附件都发不出去（落盘 fsync 边界走到 `/` 被 EACCES）
-- （新 issue 链接待补）—— 1.7.0 上图片附件仍然全部失败，根因在原生 image codec
+- [#2992](https://github.com/ccch1mneyyy/dsh-Go/issues/2992) —— 1.7.0 上图片附件仍然全部失败，根因在原生 image codec
 
 ## 补丁
 
