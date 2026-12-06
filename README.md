@@ -42,3 +42,29 @@
 python3 tooling/ohos/build-attachfix-hap.py \
     --source-hap dsh-go-1.7.0-ohos-unsigned.hap \
     --out dsh-go-1.7.0-ohos-attachfix.hap
+```
+
+脚本默认按固定顺序应用 `runtime/patches-ohos-attachment/` 下的两个补丁，并做三件事：
+
+1. 把补丁应用到 `runtime.zip` 里的 `node_modules/@deepseek-ai/dsh-attachment-local/lib/index.js`（任何上下文不匹配都会中止，不会产出"看起来打过、其实没打上"的包）；
+2. 更新 `manifest.json` 里该文件的 `sha256` / `size`，并重算 `runtimeVersion`；
+3. 全量校验 manifest 的每个条目对得上真实字节，再重建 HAP。
+
+**第 2 步不能省。** 应用靠 `manifest.json` / `runtimeVersion` 判断运行时是否已安装；只改包内文件而不更新 manifest，装上新包后应用会继续用旧的已解包树——表面装成功了，跑的还是旧代码，这个坑很难在日志里看出来。
+
+## 侧载
+
+构建产出的是**未签名** HAP。签名不在本仓库范围内：
+
+- 用你自己的证书和 profile 签名；调试 profile 需要在 AGC 登记设备 UDID 才能侧载，发布 profile 签的包装不上（会被拒绝）。
+- 侧载意味着包名要和你自己的 AGC 应用一致。上游 HAP 用的是 `ccchimneyyy.dsh.go`，第三方拿不到这个包名的 profile，需要改包名——注意 ArkTS 的模块记录里也硬编码了包名（1.7.0 的 `ets/modules.abc` 里有 348 处），**必须等长替换**，否则字符串池偏移全崩。这不在本仓库的补丁范围内。
+
+## 验证状态
+
+- 补丁在 HarmonyOS 7.0.0.111 / API 26 / TXZ-W10 上实机验证：文档附件恢复，图片附件可发送。
+- 构建脚本的输出与实机运行的运行时模块逐字节一致（60293 B，`sha256 56343d99…`）。
+- 未覆盖：其他 OHOS 版本、其他机型、原生 codec 修好之后的行为（届时降级路径不会被触发）。
+
+## 许可
+
+与上游一致，AGPL-3.0。
