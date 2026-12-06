@@ -86,8 +86,8 @@
  // Serialize this engine's publishers so EEXIST readers do not inspect an active copy.
  async function publishOhosExclusive(source, target, fs = { link, open }) {
 @@ -225,7 +303,13 @@
-  * @returns verified format and dimensions.
-  */
+ * @returns verified format and dimensions.
+ */
  async function probeImage(data) {
 -	if (process.platform === "openharmony") return callOhosImage("probe", [data], "INVALID_IMAGE", "Unsupported or malformed image data.");
 +	if (process.platform === "openharmony") {
@@ -101,8 +101,8 @@
  	try {
  		return await imageMetadata(sharp(data, {
 @@ -244,7 +328,13 @@
-  * @returns verified format and dimensions.
-  */
+ * @returns verified format and dimensions.
+ */
  async function detectImage(data, limits) {
 -	if (process.platform === "openharmony") return callOhosImage("detect", [data, limits], "INVALID_IMAGE", "Unsupported or malformed image data.");
 +	if (process.platform === "openharmony") {
