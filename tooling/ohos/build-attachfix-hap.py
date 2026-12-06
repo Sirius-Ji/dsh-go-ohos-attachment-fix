@@ -36,8 +36,8 @@ from pathlib import Path
 
 RUNTIME_ENTRY = "resources/rawfile/dsh-runtime/runtime.zip"
 TARGET = "files/node_modules/@deepseek-ai/dsh-attachment-local/lib/index.js"
-DEFAULT_PATCHES = Path(__file__).resolve().parents[2] / "runtime" / "patches"
-DEFAULT_PATCHES = sorted(DEFAULT_PATCHES.glob("ohos-*.diff"))
+DEFAULT_PATCH_DIR = Path(__file__).resolve().parents[2] / "runtime" / "patches-ohos-attachment"
+DEFAULT_PATCH_NAMES = ("ohos-attachment-boundary.diff", "ohos-image-codec-fallback.diff")
 DEFAULT_RUNTIME_VERSION_PREFIX = "ohos-"
 
 
@@ -105,12 +105,13 @@ def main() -> int:
     ap.add_argument("--source-hap", required=True, type=Path)
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--patches", nargs="*", type=Path, default=None,
-                    help="diff files, default: repository runtime/patches/ohos-*.diff")
+                                        help="diff files, default: runtime/patches-ohos-attachment/*.diff")
     args = ap.parse_args()
 
-    patches = args.patches if args.patches else DEFAULT_PATCHES
-    if not patches:
-        raise SystemExit("no patches found (expected runtime/patches/ohos-*.diff)")
+    patches = args.patches if args.patches else [DEFAULT_PATCH_DIR / n for n in DEFAULT_PATCH_NAMES]
+    missing = [str(p) for p in patches if not p.is_file()]
+    if missing:
+        raise SystemExit("missing patch file(s): " + ", ".join(missing))
 
     with zipfile.ZipFile(args.source_hap) as base:
         base_names = [i.filename for i in base.infolist()]
